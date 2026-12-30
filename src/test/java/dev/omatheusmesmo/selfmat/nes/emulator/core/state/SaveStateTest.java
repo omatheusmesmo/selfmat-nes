@@ -41,7 +41,7 @@ class SaveStateTest {
     private static final Set<String> NOT_STATE = Set.of(
             "Ppu.frameBuffer", "SampleBuffer.samples", "SampleBuffer.count",
             "SampleBuffer.differences", "SampleBuffer.differenceSum", "SampleBuffer.differenceInput",
-            "SampleBuffer.differenceOutput", "Apu.mutedChannels", "Controller.pressed",
+            "SampleBuffer.differenceOutput", "Apu.mutedChannels", "Apu.recording", "Controller.pressed",
             "Controller.turbo", "Controller.turboDown", "Mapper.prgRomData", "Mapper.submapper", "Unrom512Mapper.choosesNametable",
             "Zapper.aim", "Namco163Audio.scale", "DiskDrive.original",
             "NoiseChannel.periods", "DmcChannel.periods");

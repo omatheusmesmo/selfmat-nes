@@ -45,6 +45,7 @@ public final class Apu {
     private final SampleBuffer samples;
 
     private int mutedChannels;
+    private boolean recording = true;
     private boolean oddCycle;
     private int frameCycle = CYCLES_BEFORE_FIRST_INSTRUCTION;
     private boolean fiveStepMode;
@@ -82,6 +83,12 @@ public final class Apu {
             pulse2.clockTimer();
         }
         oddCycle = !oddCycle;
+        if (recording) {
+            record(cartridgeLevel);
+        }
+    }
+
+    private void record(double cartridgeLevel) {
         int firstPulse = heard(Channel.PULSE_1, pulse1.output());
         int secondPulse = heard(Channel.PULSE_2, pulse2.output());
         double level = mixer.level(firstPulse, secondPulse, heard(Channel.TRIANGLE, triangle.output()),
@@ -94,6 +101,19 @@ public final class Apu {
      */
     public void setMuted(Set<Channel> channels) {
         mutedChannels = channels.stream().mapToInt(Channel::mask).sum();
+    }
+
+    /**
+     * Chooses whether to make samples, which nobody needs when the console runs without a listener. The game cannot
+     * notice: the channels go on working.
+     */
+    public void setRecording(boolean recording) {
+        this.recording = recording;
+    }
+
+    /** @return Whether the APU may stop the CPU, for an interrupt or to read a sample. */
+    public boolean mayStopTheCpu() {
+        return dmc.isActive() || irqPending() || !frameIrqInhibited && !fiveStepMode;
     }
 
     private boolean isMuted(Channel channel) {

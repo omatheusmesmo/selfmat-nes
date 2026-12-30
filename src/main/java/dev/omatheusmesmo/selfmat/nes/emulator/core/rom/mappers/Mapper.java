@@ -276,6 +276,13 @@ public abstract class Mapper {
     }
 
     /**
+     * Tells whether the board follows the time or the picture, so it has to see every cycle of the console.
+     */
+    public boolean needsEveryCycle() {
+        return true;
+    }
+
+    /**
      * Tells whether the mapper is holding the CPU IRQ line. It stays asserted until the game acknowledges it.
      * @return true while an IRQ is pending, false otherwise.
      */

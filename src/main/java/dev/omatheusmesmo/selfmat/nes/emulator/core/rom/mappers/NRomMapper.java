@@ -230,4 +230,9 @@ public class NRomMapper extends Mapper {
 
     // NROM typically doesn't need to override clock(), onPpuAddress(), or reset().
     // The default implementations in the Mapper base class are sufficient.
+
+    @Override
+    public boolean needsEveryCycle() {
+        return false;
+    }
 }

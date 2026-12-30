@@ -190,6 +190,22 @@ public class Ppu {
         advance();
     }
 
+    /**
+     * Leaves out lines of the picture, and with them the pixels and the overflow flag that they would give. The rest of
+     * the frame only depends on what comes after the picture.
+     * @param lines How many lines to leave out at a time.
+     * @return How many lines were left out. None if they may still matter to the game.
+     */
+    public int skipLines(int lines) {
+        if (schedule != 0 || scanline >= SCREEN_HEIGHT || rendering && !isSet(status, STATUS_SPRITE_ZERO_HIT)) {
+            return 0;
+        }
+        int skipped = Math.max(0, (SCREEN_HEIGHT - 2 - scanline) / lines * lines);
+        scanline += skipped;
+        totalDots += (long) skipped * DOTS_PER_SCANLINE;
+        return skipped;
+    }
+
     private void schedule(int work, int dots) {
         schedule |= work << dots * SCHEDULE_BITS;
     }

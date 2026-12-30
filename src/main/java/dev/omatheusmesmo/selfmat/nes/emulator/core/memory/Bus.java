@@ -104,6 +104,13 @@ public class Bus {
         }
     }
 
+    /** Advances the devices by some cycles in which the CPU does nothing that matters. */
+    public void skip(int cycles) {
+        for (int i = 0; i < cycles; i++) {
+            clock(0);
+        }
+    }
+
     /**
      * Gives a cycle in which the CPU wants to read to the DMA units.
      * @param cpuAddress The address that the CPU wants to read.

@@ -33,6 +33,7 @@ public class CPU {
     boolean pageCrossed;
 
     private static final int BRK_OPCODE = 0x00;
+    private static final int JMP_OPCODE = 0x4C;
     /** The step of an interrupt entry in which the hardware chooses the vector to read. */
     private static final int VECTOR_CHOICE_STEP = 4;
 
@@ -591,6 +592,13 @@ public class CPU {
     /** @return Whether the last instruction has finished and the next one has not started. */
     public boolean isBetweenInstructions() {
         return stage == Stage.OPCODE;
+    }
+
+    /** @return Whether the CPU is about to repeat a jump to itself, which only an interrupt can end. */
+    public boolean isWaitingForInterrupt() {
+        return stage == Stage.OPCODE && mnemonic == Mnemonic.JMP && !interruptDetected && !nmiPending
+                && bus.peek(programCounter) == JMP_OPCODE
+                && (bus.peek(programCounter + 1) | bus.peek(programCounter + 2) << BITS_PER_BYTE) == programCounter;
     }
 
     /**

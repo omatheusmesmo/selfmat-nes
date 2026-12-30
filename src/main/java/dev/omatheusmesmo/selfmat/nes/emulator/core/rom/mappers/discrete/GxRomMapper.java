@@ -15,4 +15,9 @@ public final class GxRomMapper extends BankLatchMapper {
         selectPrg32k((value >> 4) & 0b11);
         selectChr8k(value & 0b11);
     }
+
+    @Override
+    public boolean needsEveryCycle() {
+        return false;
+    }
 }

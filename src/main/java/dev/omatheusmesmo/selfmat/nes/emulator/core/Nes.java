@@ -26,6 +26,8 @@ public final class Nes {
     private static final int CYCLES_PER_EXTRA_DOT = 5;
     /** The dot of each CPU cycle at which the CPU samples the NMI line, counted from its bus access. */
     private static final int NMI_SAMPLE_DOT = 1;
+    /** These are 2,046 CPU cycles, which is both even and a multiple of the three of a jump. */
+    private static final int LINES_SKIPPED_TOGETHER = 18;
 
     private final Region region;
     private final Mapper mapper;
@@ -122,6 +124,30 @@ public final class Nes {
         while (ppu.frameCount() < target) {
             clock();
         }
+    }
+
+    /**
+     * Runs a frame for which nobody looks at the picture. The memory of the game ends as with {@link #runFrame()}, but
+     * while the CPU only waits for the next interrupt, the lines of the picture are left out.
+     */
+    public void runFrameUnseen() {
+        boolean skips = !mapper.needsEveryCycle() && !region.hasUnevenCpuCycles();
+        long target = startFrame();
+        while (ppu.frameCount() < target) {
+            if (skips && cpuPhase == 0 && cpu.isWaitingForInterrupt() && !bus.apu().mayStopTheCpu()) {
+                skipLines();
+            }
+            clock();
+        }
+    }
+
+    /** In the time of these lines the CPU repeats its jump a whole number of times, and the APU keeps its phase. */
+    private void skipLines() {
+        int dots = ppu.skipLines(LINES_SKIPPED_TOGETHER) * Ppu.DOTS_PER_SCANLINE;
+        int cycles = dots / PPU_DOTS_PER_CPU_CYCLE;
+        bus.skip(cycles);
+        cpuCycles += cycles;
+        masterClock += dots;
     }
 
     /**
